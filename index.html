@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shoot Your Shot</title>
+<meta name="claude:search" content="Two playful math games about dating. In the first you watch a simulated crush's interest rise and fall on a live chart and pick the moment to ask her out, compared with the optimal-stopping answer. In the second you meet candidates one by one and try to pick the best, the classic secretary problem and its 37% rule. Pink and white cards with sliders and charts.">
+
+<style>
+:root{--bg:#fbf6f3;--card:#fff;--ink:#231a26;--mute:#766a7a;--line:#eadfe0;--ac:#e0457b;--ac2:#fde3ec;--ok:#16936a;--ok2:#dcf5ea;--bad:#d2423a;--gold:#f4b400;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+header h1{margin:0;font-size:2rem;letter-spacing:-.02em}
+header h1 span{color:var(--ac)}
+header p{margin:.3em 0 0;color:var(--mute);max-width:720px}
+.math{background:var(--ink);color:#fff;border-radius:var(--r);padding:22px 22px 14px;margin-top:22px}
+.math h2{margin:0;font-size:1.45rem;letter-spacing:-.01em}
+.math .lead{margin:.3em 0 14px;color:#d9cfdb}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.mgrid{grid-template-columns:1fr}}
+.mcard{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:12px;padding:14px}
+.mcard h4{margin:0 0 8px;font-size:.98rem}
+.mcard p{margin:8px 0 0;font-size:.86rem;color:#d9cfdb}
+.eq{font:600 .92rem/1.4 "Cambria Math",Cambria,Georgia,serif;background:#ffffff14;border-radius:8px;padding:8px 10px;color:#ffd3e2}
+.math .hint{color:#b7abb9;margin-top:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.tab{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.tab:hover{border-color:#d8c4c9}
+.tab b{display:block;font-size:1.05rem}
+.tab small{color:var(--mute)}
+.tab.on{border-color:var(--ac);box-shadow:0 4px 18px #e0457b22}
+.tab:focus-visible,.btn:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.tabs{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.card+.card{margin-top:14px}
+h3{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.hint{font-size:.82rem;color:var(--mute);margin:2px 0 10px}
+.goal{background:var(--ac2);border:none}
+.goal p{margin:.2em 0}
+.steps{margin:8px 0 0;padding-left:1.2em}
+.steps li{margin:3px 0}
+label.sl{display:block;margin:10px 0}
+label.sl .top{display:flex;justify-content:space-between;font-size:.9rem}
+label.sl .top b{font-variant-numeric:tabular-nums;color:var(--ac)}
+label.sl small{display:flex;justify-content:space-between;color:var(--mute);font-size:.72rem}
+input[type=range]{width:100%;accent-color:var(--ac);margin:4px 0 0}
+details{margin-top:10px;font-size:.88rem}
+summary{cursor:pointer;color:var(--mute)}
+.btn{font:inherit;font-weight:600;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--ac)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.pri:hover:not(:disabled){filter:brightness(1.07)}
+.btn.big{font-size:1.1rem;padding:14px 26px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.pulse{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #16936a33;border-color:var(--ok)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--bg);border-radius:10px;padding:8px 12px}
+.stat small{display:block;color:var(--mute);font-size:.74rem}
+.stat b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+canvas{width:100%;display:block;border-radius:10px;background:#fff}
+.live{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin:12px 0}
+.meter{height:14px;background:var(--bg);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ac);transition:width .1s}
+.chip{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--mute);white-space:nowrap}
+.chip.go{background:var(--ok2);color:var(--ok)}
+.result{min-height:1.5em;font-size:1.05rem;margin-top:12px}
+.result .sub{display:block;font-size:.88rem;color:var(--mute);margin-top:4px}
+table{border-collapse:collapse;font-size:.88rem;margin-top:8px;width:100%}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+/* secretary */
+.now{display:flex;gap:18px;align-items:center;margin:4px 0 14px}
+.face{width:84px;height:84px;border-radius:20px;background:var(--ac2);display:grid;place-items:center;font-size:2.4rem;flex:none}
+.now .t{font-size:.85rem;color:var(--mute)}
+.now .rk{font-size:1.5rem;font-weight:700}
+.badge{display:inline-block;background:var(--gold);color:#000;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:6px}
+.cands{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.c{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);font-size:11px;display:grid;place-items:center;background:#fff;font-variant-numeric:tabular-nums}
+.c.seen{background:#f1ecee;color:var(--mute)}
+.c.scout{background-image:repeating-linear-gradient(45deg,transparent 0 4px,#e0457b14 4px 8px)}
+.c.cur{outline:3px solid var(--ac);outline-offset:1px}
+.c.best{background:var(--gold);color:#000;font-weight:700}
+.c.pick{background:var(--ac);color:#fff;font-weight:700}
+.c.no{text-decoration:line-through;opacity:.5}
+.advice{font-size:.88rem;padding:8px 12px;border-radius:10px;background:var(--bg);margin-top:10px}
+kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+.toggle{display:flex;gap:8px;align-items:center;font-size:.88rem;margin-top:8px}
+</style></head><body><div class="wrap">
+
+<header>
+<h1>Shoot Your <span>Shot</span></h1>
+<p>Two hands-on games based on the paper <i>"On the Existence and Uniqueness of Romantic Equilibria: A Measure-Theoretic and Stochastic-Control Approach to Partner Acquisition"</i>. In each one you play against the strategy the math says is optimal.</p>
+</header>
+
+<section class="math">
+ <h2>The dating is a joke. The math isn't.</h2>
+ <p class="lead">Each game runs real mathematics live in your browser. Nothing here is a canned animation or a made-up rule.</p>
+ <div class="mgrid">
+  <div class="mcard">
+   <h4>Interest as a jump-diffusion</h4>
+   <div class="eq">dI = κ(θ(u) − I)dt + σdW − J</div>
+   <p>Her interest is a mean-reverting random process. Being left on read is a random downward jump, with exponentially distributed size. Every chart you see is a fresh random sample of that process.</p>
+  </div>
+  <div class="mcard">
+   <h4>When to ask: optimal stopping</h4>
+   <div class="eq">V(i) = max{ G(i), e<sup>−rΔt</sup> E[V(I<sub>t+Δt</sub>)] }</div>
+   <p>The "ask zone" line i* is the free boundary of the Hamilton–Jacobi–Bellman problem. Your browser solves it by value iteration on a 131-point grid every time you move a slider.</p>
+  </div>
+  <div class="mcard">
+   <h4>Who to pick: the 1/e law</h4>
+   <div class="eq">P(x) = −x ln x &nbsp;→&nbsp; best cutoff x = 1/e ≈ 37%</div>
+   <p>The secretary problem is a proven result in probability, studied since the 1960s. The page checks it against 3,000 simulated lineups and extends it to people who can say no, with cutoff p<sup>1/(1−p)</sup>.</p>
+  </div>
+ </div>
+ <p class="hint">Check it yourself: the "Compare strategies" and "Why 37%?" panels below run thousands of simulations and show the optimal rule beating the alternatives.</p>
+</section>
+
+<nav class="tabs" role="tablist">
+<button class="tab on" role="tab" data-t="sim"><b>① When should I ask?</b><small>Watch her interest rise and fall, then pick your moment.</small></button>
+<button class="tab" role="tab" data-t="sec"><b>② Who should I pick?</b><small>Meet people one by one and commit to the right one.</small></button>
+</nav>
+
+<!-- ============ PANEL 1 ============ -->
+<section class="panel on" id="sim">
+<div class="layout">
+<aside>
+ <div class="card goal">
+  <h3>The game</h3>
+  <p>Her interest moves randomly from day to day. Ask too early and she'll probably say no. Wait too long and someone else asks first.</p>
+  <ol class="steps">
+   <li>Set up your situation below.</li>
+   <li>Press <b>Start talking</b>.</li>
+   <li>Press <b>Ask her out</b> when you think the moment is right (or hit <kbd>Space</kbd>).</li>
+  </ol>
+ </div>
+ <div class="card">
+  <h3>Your effort</h3>
+  <div class="hint">Sweet spot: 0.4 / 0.6 / 0.8. Overdoing any of them lowers her interest ("trying too hard").</div>
+  <label class="sl"><span class="top">Texting frequency <b id="v_t"></b></span><input id="t" type="range" min="0" max="1" step="0.05" value="0.4"><small><span>never</span><span>constantly</span></small></label>
+  <label class="sl"><span class="top">Gym <b id="v_g"></b></span><input id="g" type="range" min="0" max="1" step="0.05" value="0.6"><small><span>couch</span><span>every day</span></small></label>
+  <label class="sl"><span class="top">Date-idea quality <b id="v_d"></b></span><input id="d" type="range" min="0" max="1" step="0.05" value="0.8"><small><span>"wanna hang?"</span><span>elaborate</span></small></label>
+ </div>
+ <div class="card">
+  <h3>Your circumstances</h3>
+  <label class="sl"><span class="top">How often you get left on read <b id="v_lam"></b></span><input id="lam" type="range" min="0" max="1.5" step="0.05" value="0.4"><small><span>rarely</span><span>constantly</span></small></label>
+  <label class="sl"><span class="top">How much it hurts each time <b id="v_jz"></b></span><input id="jz" type="range" min="0.05" max="1" step="0.05" value="0.35"><small><span>barely</span><span>a lot</span></small></label>
+  <label class="sl"><span class="top">Competition <b id="v_r"></b></span><input id="r" type="range" min="0.01" max="0.5" step="0.01" value="0.08"><small><span>none</span><span>fierce</span></small></label>
+  <details><summary>Advanced</summary>
+   <label class="toggle"><input type="checkbox" id="comp"> Compensated jumps (the paper's version: being left on read evens out on average)</label>
+  </details>
+ </div>
+</aside>
+
+<main>
+ <div class="card">
+  <div class="stats">
+   <div class="stat"><small>Her interest drifts toward</small><b id="st_th"></b></div>
+   <div class="stat"><small>Optimal moment to ask (i*)</small><b id="st_is"></b></div>
+   <div class="stat"><small>Chance of a yes at i*</small><b id="st_gp"></b></div>
+  </div>
+  <canvas id="cv" height="300" aria-label="Chart of her interest over time"></canvas>
+  <div class="legend">
+   <span><i style="background:var(--ink)"></i>her interest</span>
+   <span><i style="background:var(--ok)"></i>i*: the math says ask here</span>
+   <span><i style="background:var(--mute)"></i>where interest drifts</span>
+   <span><i style="background:var(--bad);height:8px;width:8px;border-radius:50%"></i>left on read</span>
+  </div>
+  <div class="live">
+   <span class="chip" id="day">Day 0</span>
+   <div><div class="hint" style="margin:0 0 3px">If you ask right now: <b id="pnow">–</b> chance of yes</div><div class="meter"><i id="bar"></i></div></div>
+   <span class="chip" id="zone">Not started</span>
+  </div>
+  <div class="row">
+   <button class="btn pri big" id="go">▶ Start talking</button>
+   <button class="btn big" id="ask" disabled>💌 Ask her out</button>
+   <button class="btn" id="auto">Watch the optimal strategy play</button>
+  </div>
+  <div class="result" id="msg"></div>
+ </div>
+ <div class="card">
+  <details><summary><b>Compare strategies</b>: does waiting for a sure thing pay off?</summary>
+   <p class="hint">Plays 2,000 simulated crushes with your current settings and compares asking at i* with fixed rules.</p>
+   <button class="btn" id="mc">Run 2,000 simulations</button>
+   <div id="mcout"></div>
+  </details>
+  <details><summary>The math behind it</summary>
+   <p class="hint">Interest follows dI = κ(θ(u) − I)dt + σdW − jumps, where the jumps are being left on read. Asking at level I succeeds with probability G(I) = 1/(1+e<sup>−3(I−1)</sup>). i* is the free boundary of the optimal-stopping problem: above it, waiting has a lower expected payoff than asking now.</p>
+  </details>
+ </div>
+</main>
+</div>
+</section>
+
+<!-- ============ PANEL 2 ============ -->
+<section class="panel" id="sec">
+<div class="layout">
+<aside>
+ <div class="card goal">
+  <h3>The game</h3>
+  <p>People show up one at a time in random order. Your goal is to end up with <b>the single best one</b>.</p>
+  <ol class="steps">
+   <li>For each person you only see how they rank against the people you've already met.</li>
+   <li><b>Ask out</b> (<kbd>A</kbd>) or <b>Pass</b> (<kbd>P</kbd>). Every decision is final.</li>
+   <li>Once you pass on someone, you can't go back.</li>
+  </ol>
+  <details open><summary><b>Example with 10 people</b></summary>
+   <p class="hint" style="margin-top:6px">The 37% rule says: pass on the first 3 no matter what, then ask the first person who beats all of them.</p>
+   <ol class="steps hint">
+    <li>Persons 1 to 3: you pass on all of them to learn what's out there. Say person 2 was the best of those.</li>
+    <li>Person 4 is "#3 of 4 you've met", worse than person 2, so you pass.</li>
+    <li>Person 5 is "#2 of 5", still not better than person 2, so you pass.</li>
+    <li>Person 6 is "#1 of 6 ⭐ best so far". You ask them out.</li>
+   </ol>
+   <p class="hint">You win if person 6 turns out to be the best of all 10. The risk: if the best person was among the first 3, you passed on them and never find anyone better.</p>
+  </details>
+ </div>
+ <div class="card">
+  <h3>Settings</h3>
+  <label class="sl"><span class="top">Number of people <b id="v_n"></b></span><input id="n" type="range" min="5" max="50" step="1" value="20"></label>
+  <label class="sl"><span class="top">Chance they say yes <b id="v_p"></b></span><input id="p" type="range" min="0.1" max="1" step="0.05" value="1"><small><span>rarely</span><span>always</span></small></label>
+  <label class="toggle"><input type="checkbox" id="showhint"> Show me the optimal strategy while I play</label>
+  <div class="hint" id="shint" style="margin-top:8px"></div>
+ </div>
+</aside>
+
+<main>
+ <div class="card">
+  <div class="now">
+   <div class="face" id="face">❔</div>
+   <div><div class="t" id="nowT">Ready when you are</div><div class="rk" id="nowR">Press "New game" to meet the first person</div></div>
+  </div>
+  <div class="cands" id="cands"></div>
+  <div class="row">
+   <button class="btn pri big" id="acc" disabled>❤ Ask out</button>
+   <button class="btn big" id="rej" disabled>Pass →</button>
+   <button class="btn" id="new">New game</button>
+  </div>
+  <div class="advice" id="advice" hidden></div>
+  <div class="result" id="smsg"></div>
+  <div class="hint" id="record" style="margin-top:8px"></div>
+ </div>
+ <div class="card">
+  <details><summary><b>Why 37%?</b> See how often each strategy finds the best person</summary>
+   <canvas id="cv2" height="240" style="margin-top:10px"></canvas>
+   <p class="hint" id="s2"></p>
+  </details>
+ </div>
+</main>
+</div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const C={ink:'#231a26',mute:'#766a7a',ac:'#e0457b',ok:'#16936a',bad:'#d2423a',grid:'#efe6e8'};
+let tab='sim';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===tab));
+ resize();});
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function fit(c){const w=c.clientWidth,h=+(c.dataset.h||=c.getAttribute('height'));c.style.height=h+'px';/* keep CSS height fixed: c.height below rewrites the attribute */const dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return [x,w,h]}
+const pct=v=>(v*100).toFixed(0)+'%';
+
+/* ---------- PANEL 1: model ---------- */
+const K=0.8,SIG=0.35,IBAR=1,GAM=3,ALPHA=[1,0.6,1.2],Q=[2.5,1,1.5];
+const G=i=>1/(1+Math.exp(-GAM*(i-IBAR)));
+let P={},istar=Infinity;
+function readP(){
+ const u=[+$('t').value,+$('g').value,+$('d').value];
+ let th=0.2;for(let k=0;k<3;k++)th+=ALPHA[k]*u[k]-0.5*Q[k]*u[k]*u[k];
+ P={u,th,lam:+$('lam').value,eta:1/+$('jz').value,r:+$('r').value,comp:$('comp').checked};
+ [['t',u[0]],['g',u[1]],['d',u[2]],['lam',P.lam],['jz',1/P.eta],['r',P.r]].forEach(([k,v])=>$('v_'+k).textContent=(+v).toFixed(2));
+ solve();
+ const mean=P.th-(P.comp?0:P.lam/P.eta/K);
+ $('st_th').textContent=mean.toFixed(2);
+ $('st_is').textContent=isFinite(istar)?istar.toFixed(2):'never';
+ $('st_gp').textContent=isFinite(istar)?pct(G(istar)):'–';
+ draw();
+}
+// value iteration for optimal stopping V = max(G, e^{-r dt} E[V(next)])
+function solve(){
+ const lo=-3,hi=3.5,N=131,h=(hi-lo)/(N-1),dt=0.25,disc=Math.exp(-P.r*dt);
+ const xs=[...Array(N)].map((_,k)=>lo+k*h),g=xs.map(G);let V=g.slice();
+ const gh=[[0,2/3],[Math.sqrt(3),1/6],[-Math.sqrt(3),1/6]];
+ const pj=1-Math.exp(-P.lam*dt),jq=[0.1,0.3,0.5,0.7,0.9].map(q=>-Math.log(1-q)/P.eta);
+ const drift=P.comp?P.lam/P.eta:0,sd=SIG*Math.sqrt(dt);
+ const interp=y=>{let f=(y-lo)/h;if(f<=0)return V[0];if(f>=N-1)return V[N-1];const k=f|0,w=f-k;return V[k]*(1-w)+V[k+1]*w};
+ for(let it=0;it<4000;it++){
+  let ch=0;const NV=new Array(N);
+  for(let k=0;k<N;k++){
+   const m=xs[k]+(K*(P.th-xs[k])+drift)*dt;let e=0;
+   for(const[z,w]of gh){const y=m+z*sd;let ej=0;for(const j of jq)ej+=interp(y-j);e+=w*((1-pj)*interp(y)+pj*ej/jq.length)}
+   NV[k]=Math.max(g[k],disc*e);ch=Math.max(ch,Math.abs(NV[k]-V[k]));
+  }
+  V=NV;if(ch<1e-8)break;
+ }
+ istar=Infinity;for(let k=N-1;k>=0;k--){if(V[k]-g[k]<1e-6)istar=xs[k];else break}
+}
+/* ---------- PANEL 1: game ---------- */
+const DT=0.05,T=60;let path=[],run=false,auto=false,crossed=null,raf=0;
+function step(I){let dI=(K*(P.th-I)+(P.comp?P.lam/P.eta:0))*DT+SIG*Math.sqrt(DT)*randn();
+ let read=false;if(Math.random()<P.lam*DT){dI-=-Math.log(Math.random())/P.eta;read=true}return[I+dI,read]}
+function start(a){auto=a;path=[{t:0,I:0}];crossed=null;run=true;$('msg').innerHTML=auto?'Watching the optimal strategy. It asks the moment interest reaches i*.':'Talking… watch her interest, then ask when it feels right.';
+ $('ask').disabled=auto;$('go').textContent='↺ Restart';cancelAnimationFrame(raf);loop()}
+function live(){const L=path[path.length-1];if(!L)return;const p=G(L.I),inZone=L.I>=istar;
+ $('day').textContent='Day '+Math.floor(L.t);$('pnow').textContent=pct(p);$('bar').style.width=pct(p);
+ $('bar').style.background=inZone?C.ok:C.ac;
+ const z=$('zone');z.textContent=!run&&!L.end?'Stopped':inZone?'✓ In the ask zone':'Keep talking';z.classList.toggle('go',inZone);
+ $('ask').classList.toggle('pulse',run&&inZone)}
+function loop(){
+ for(let s=0;s<3&&run;s++){const L=path[path.length-1];const[I,read]=step(L.I);path.push({t:L.t+DT,I,read});
+  if(I>=istar&&!crossed){crossed={t:L.t+DT,I};if(auto){finish(I);break}}
+  if(L.t>=T){run=false;$('ask').disabled=true;
+   $('msg').innerHTML='⌛ <b>Two months went by and you never asked.</b> She is now seeing someone from her lab.'+optLine()}}
+ draw();live();if(run)raf=requestAnimationFrame(loop)}
+function optLine(){return `<span class="sub">The optimal strategy ${crossed?`would have asked on day ${Math.floor(crossed.t)} with a ${pct(G(crossed.I))} chance.`:run||path[path.length-1].t<T?'would have kept waiting: interest had not reached i* yet.':'never asked either: interest never reached i*.'}</span>`}
+function finish(I){run=false;$('ask').disabled=true;const p=G(I),ok=Math.random()<p,L=path[path.length-1];L.end=ok?'y':'n';
+ const who=auto?'The optimal strategy asked':I>=istar?'You asked in the ask zone':'You asked before reaching i*';
+ $('msg').innerHTML=`${who} on day ${Math.floor(L.t)} with a <b>${pct(p)}</b> chance… `+(ok?'<b style="color:var(--ok)">she said yes 💘</b>':'<b style="color:var(--bad)">she said no 💀</b>')+
+  (auto?'<span class="sub">A no can still be the right call. Waiting longer means more competition.</span>':optLine());draw();live()}
+$('go').onclick=()=>start(false);$('auto').onclick=()=>start(true);
+$('ask').onclick=()=>{if(run)finish(path[path.length-1].I)};
+$('mc').onclick=()=>{ // compare i* rule vs fixed thresholds by Monte Carlo, discounted payoff
+ const rules=[['Ask at i* (optimal)',istar],['Ask early (interest ≥ 0.5)',0.5],['Wait for near-certainty (≥ 1.5)',1.5],['Wait even longer (≥ 2.0)',2.0]];
+ const out=rules.map(([name,th])=>{let tot=0,asked=0;for(let k=0;k<2000;k++){let I=0,t=0;while(t<200){[I]=step(I);t+=DT;if(I>=th){tot+=Math.exp(-P.r*t)*G(I);asked++;break}}}return[name,tot/2000,asked/2000]});
+ $('mcout').innerHTML='<table><tr><th>Strategy</th><th>Overall success<br><small>(discounted for competition)</small></th><th>Ever got to ask</th></tr>'+out.map(([n,v,a])=>`<tr><td>${n}</td><td>${(v*100).toFixed(1)}%</td><td>${pct(a)}</td></tr>`).join('')+'</table><p class="hint">Waiting for near-certainty usually loses: the longer you take, the more likely someone else gets there first.</p>'};
+function draw(){
+ const c=$('cv');if(!c.clientWidth)return;const[x,w,h]=fit(c);
+ const ymin=-2.5,ymax=3,L0=40,X=t=>L0+(t/T)*(w-L0-10),Y=v=>h-24-(v-ymin)/(ymax-ymin)*(h-34);
+ if(isFinite(istar)){x.fillStyle='#16936a14';x.fillRect(L0,Y(ymax),w-L0-10,Y(istar)-Y(ymax))}
+ x.font='11px system-ui,sans-serif';x.strokeStyle=C.grid;x.fillStyle=C.mute;
+ for(let v=-2;v<=3;v++){x.beginPath();x.moveTo(L0,Y(v));x.lineTo(w-10,Y(v));x.stroke();x.fillText(v,L0-18,Y(v)+4)}
+ for(let d=0;d<=T;d+=10)x.fillText(d,X(d)-4,h-8);x.fillText('days →',w-48,h-8);
+ x.save();x.translate(11,Y(0.25));x.rotate(-Math.PI/2);x.fillText('her interest',-30,0);x.restore();
+ if(isFinite(istar)){x.strokeStyle=C.ok;x.lineWidth=2;x.setLineDash([7,5]);x.beginPath();x.moveTo(L0,Y(istar));x.lineTo(w-10,Y(istar));x.stroke();x.setLineDash([]);x.lineWidth=1;
+  x.fillStyle=C.ok;x.font='600 12px system-ui,sans-serif';x.fillText('ASK ZONE ↑  (i*)',w-120,Y(istar)-6)}
+ const mean=P.th-(P.comp?0:P.lam/P.eta/K);x.strokeStyle=C.mute;x.setLineDash([2,4]);x.beginPath();x.moveTo(L0,Y(mean));x.lineTo(w-10,Y(mean));x.stroke();x.setLineDash([]);
+ x.fillStyle=C.mute;x.font='11px system-ui,sans-serif';x.fillText('drifts toward',w-82,Y(mean)+14);
+ x.strokeStyle=C.ink;x.lineWidth=2;x.lineJoin='round';x.beginPath();path.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.I)):x.moveTo(X(p.t),Y(p.I)));x.stroke();x.lineWidth=1;
+ x.fillStyle=C.bad;path.forEach(p=>{if(p.read){x.beginPath();x.arc(X(p.t),Y(p.I),3,0,7);x.fill()}});
+ if(crossed&&!auto){x.fillStyle=C.ok;x.beginPath();x.arc(X(crossed.t),Y(crossed.I),5,0,7);x.fill()}
+ const L=path[path.length-1];if(L&&L.end){x.font='24px sans-serif';x.fillText(L.end=='y'?'💘':'💀',X(L.t)-12,Y(L.I)-10)}
+ if(!path.length){x.fillStyle=C.mute;x.font='14px system-ui,sans-serif';x.textAlign='center';x.fillText('Press "Start talking" to begin',w/2,h/2);x.textAlign='start'}
+}
+['t','g','d','lam','jz','r','comp'].forEach(id=>$(id).addEventListener('input',readP));
+
+/* ---------- PANEL 2: secretary ---------- */
+let S=null,rec={w:0,g:0};try{rec=JSON.parse(localStorage.getItem('secrec'))||rec}catch(e){}
+const save=()=>{try{localStorage.setItem('secrec',JSON.stringify(rec))}catch(e){}};
+const cutoffFrac=p=>p>=0.999?1/Math.E:Math.pow(p,1/(1-p));
+const cutoff=()=>Math.round(cutoffFrac(+$('p').value)*+$('n').value);
+function readS(){$('v_n').textContent=$('n').value;$('v_p').textContent=(+$('p').value).toFixed(2);
+ const n=+$('n').value;$('shint').innerHTML=`Optimal rule for ${n} people: <b>pass on the first ${cutoff()}</b> just to learn what's out there (≈${pct(cutoffFrac(+$('p').value))}), then ask the first person who beats everyone so far.`;
+ simulate();if(S&&!S.over)show()}
+function newGame(){const n=+$('n').value,p=+$('p').value;const ranks=[...Array(n)].map((_,i)=>i+1);
+ for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[ranks[i],ranks[j]]=[ranks[j],ranks[i]]}
+ S={n,p,ranks,yes:ranks.map(()=>Math.random()<p),k:0,pick:-1,no:[],cut:Math.round(cutoffFrac(p)*n)};$('acc').disabled=$('rej').disabled=false;$('smsg').innerHTML='';$('new').textContent='↺ New game';show()}
+function relRank(k){let r=1;for(let i=0;i<k;i++)if(S.ranks[i]<S.ranks[k])r++;return r}
+function show(){const c=$('cands');c.innerHTML='';const hint=$('showhint').checked;
+ for(let i=0;i<S.n;i++){const d=document.createElement('div');d.className='c';d.title=`Person ${i+1}`;
+  if(S.over){d.textContent=S.ranks[i];if(S.ranks[i]==1)d.classList.add('best')}else{d.textContent=i+1;if(i<S.k)d.classList.add('seen')}
+  if((hint||S.over)&&i<S.cut)d.classList.add('scout');
+  if(i==S.k&&!S.over)d.classList.add('cur');if(i==S.pick)d.classList.add('pick');if(S.no.includes(i))d.classList.add('no');c.appendChild(d)}
+ const adv=$('advice');
+ if(S.over){adv.hidden=true;return}
+ const rr=relRank(S.k),top=rr==1;
+ $('face').textContent=top?'🤩':rr<=3?'🙂':'😐';
+ $('nowT').textContent=`Person ${S.k+1} of ${S.n}`;
+ $('nowR').innerHTML=`#${rr} out of the ${S.k+1} you've met`+(top&&S.k>0?'<span class="badge">⭐ best so far</span>':'');
+ adv.hidden=!hint;
+ adv.innerHTML=S.k<S.cut?`🧭 Optimal move: <b>Pass</b>. You're still scouting (first ${S.cut}).`:top?'🧭 Optimal move: <b>Ask out</b>. They beat everyone so far.':'🧭 Optimal move: <b>Pass</b>. Not the best you\'ve seen.'}
+function end(){S.over=true;$('acc').disabled=$('rej').disabled=true;
+ const win=S.pick>=0&&S.ranks[S.pick]==1;rec.g++;if(win)rec.w++;save();
+ let bot=-1;for(let i=S.cut;i<S.n;i++){if(relRank(i)==1&&S.yes[i]){bot=i;break}}
+ const botWin=bot>=0&&S.ranks[bot]==1;
+ $('face').textContent=win?'🏆':S.pick<0?'🫥':'🤷';
+ $('nowT').textContent='Game over. Real rankings revealed below (1 = best, gold).';
+ $('nowR').innerHTML=S.pick<0?'You ended up alone.':`You picked the #${S.ranks[S.pick]} person overall.`;
+ $('smsg').innerHTML=(win?'<b style="color:var(--ok)">You found the best one! 🏆</b>':'Not the best one this time.')+
+ `<span class="sub">On the same lineup, the optimal strategy ${bot<0?'ended up alone':'picked #'+S.ranks[bot]}${botWin?' 🏆':''}.</span>`;
+ $('record').textContent=`Your record: found the best ${rec.w} of ${rec.g} times (${pct(rec.w/rec.g)}). The optimal strategy manages about ${pct(optRate)}.`;show()}
+$('new').onclick=newGame;$('showhint').onchange=()=>S&&show();
+$('rej').onclick=()=>{S.k++;if(S.k>=S.n)end();else show()};
+$('acc').onclick=()=>{if(S.yes[S.k]){S.pick=S.k;end()}else{S.no.push(S.k);S.k++;if(S.k>=S.n){end()}else{show();$('smsg').innerHTML='They said no 💀. On to the next one.'}}};
+let optRate=0,curve=[];
+function simulate(){const n=+$('n').value,p=+$('p').value,TR=3000;curve=new Array(n).fill(0);
+ for(let t=0;t<TR;t++){const r=[...Array(n)].map(Math.random),yes=r.map(()=>Math.random()<p);
+  const best=r.indexOf(Math.max(...r));const pref=[];let m=-1;for(let i=0;i<n;i++){pref.push(r[i]>m);m=Math.max(m,r[i])}
+  for(let c=0;c<n;c++){for(let i=c;i<n;i++){if(pref[i]&&yes[i]){if(i==best)curve[c]++;break}}}}
+ curve=curve.map(v=>v/TR);optRate=curve[Math.round(cutoffFrac(p)*n)]||0;drawS()}
+function drawS(){const c=$('cv2');if(!c.clientWidth)return;const[x,w,h]=fit(c);const n=curve.length,p=+$('p').value;
+ const X=f=>45+f*(w-60),Y=v=>h-28-v/0.5*(h-40);x.font='11px system-ui,sans-serif';x.fillStyle=C.mute;x.strokeStyle=C.grid;
+ for(let v=0;v<=0.5;v+=0.1){x.beginPath();x.moveTo(45,Y(v));x.lineTo(w-10,Y(v));x.stroke();x.fillText(pct(v),8,Y(v)+4)}
+ x.fillText('how many people you pass on before you start looking →',w-310,h-8);
+ if(p>=0.999){x.strokeStyle=C.mute;x.setLineDash([4,3]);x.beginPath();for(let f=0.005;f<=1;f+=0.005){const v=-f*Math.log(f);f<0.01?x.moveTo(X(f),Y(v)):x.lineTo(X(f),Y(v))}x.stroke();x.setLineDash([]);x.fillText('theory: −x ln x',X(0.6),Y(0.3))}
+ x.fillStyle=C.ink;curve.forEach((v,c)=>{x.beginPath();x.arc(X(c/n),Y(v),3,0,7);x.fill()});
+ const f=cutoffFrac(p);x.strokeStyle=C.ac;x.lineWidth=2;x.beginPath();x.moveTo(X(f),Y(0));x.lineTo(X(f),Y(0.5));x.stroke();x.lineWidth=1;x.fillStyle=C.ac;
+ x.fillText(p>=0.999?'best cutoff: 1/e ≈ 37%':`best cutoff ≈ ${pct(f)}`,X(f)+5,Y(0.47));
+ $('s2').textContent=`Each dot is the success rate over 3,000 simulated lineups for one cutoff. With the best cutoff you end up with the best person ${pct(optRate)} of the time, which is hard to beat by playing.`}
+['n','p'].forEach(id=>$(id).addEventListener('input',readS));
+$('cv2').closest('details').addEventListener('toggle',drawS);
+
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.type!='range')return;
+ if(tab=='sim'&&e.code=='Space'){e.preventDefault();run?$('ask').click():$('go').click()}
+ if(tab=='sec'&&S&&!S.over){if(e.key=='a'||e.key=='A')$('acc').click();if(e.key=='p'||e.key=='P')$('rej').click()}});
+function resize(){draw();drawS()}addEventListener('resize',resize);
+readP();readS();
+</script></body></html>
