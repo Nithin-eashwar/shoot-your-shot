@@ -98,6 +98,30 @@ table{border-collapse:collapse;font-size:.88rem;margin-top:8px;width:100%}td,th{
 .c.pick{background:var(--ac);color:#fff;font-weight:700}
 .c.no{text-decoration:line-through;opacity:.5}
 .advice{font-size:.88rem;padding:8px 12px;border-radius:10px;background:var(--bg);margin-top:10px}
+.capbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;color:var(--mute);margin-top:6px}
+.btn.sm{padding:8px 12px;font-size:.85rem}
+#capnote{margin-top:6px}#capnote a{color:var(--ac)}
+dialog{border:none;border-radius:18px;background:var(--card);color:var(--ink);width:min(440px,92vw);padding:24px 22px 22px;box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#000a}
+.x{all:unset;cursor:pointer;position:absolute;top:10px;right:12px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mute);font-size:1.1rem}
+.x:hover,.x:focus-visible{background:var(--soft)}
+.prog{font-size:.78rem;color:var(--mute)}
+.prog i{display:block;height:4px;background:var(--soft);border-radius:9px;margin-top:6px;overflow:hidden}.prog i b{display:block;height:100%;background:var(--ac)}
+.qh{font-size:1.15rem;margin:12px 0 14px;padding-right:24px}
+.opts{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:11px 14px;font-size:.95rem}
+.opt:hover,.opt:focus-visible{border-color:var(--ac);background:var(--ac2)}
+.res{text-align:center}
+.res .num{font-size:3.2rem;font-weight:800;color:var(--ac);line-height:1.1;margin:4px 0}
+.res b{font-size:1.15rem}.res .btn{margin-top:14px}
+.res img{width:96px;height:96px;object-fit:cover;border-radius:50%;border:3px solid var(--ac);margin-bottom:6px}
+.scan{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1;background:var(--soft);margin:12px 0}
+.scan img{width:100%;height:100%;object-fit:cover;display:block}
+.scan i{position:absolute;left:0;right:0;top:0;height:3px;background:var(--ac);box-shadow:0 0 14px 3px var(--ac);animation:sweep 1.1s ease-in-out infinite alternate}
+.scan .box{position:absolute;inset:22% 24%;border:2px dashed #fffb;border-radius:40%}
+@keyframes sweep{to{top:calc(100% - 3px)}}
+@media(prefers-reduced-motion:reduce){.scan i{animation:none;top:50%}.btn.pulse{animation:none}}
+.smsg{text-align:center;font-weight:600;min-height:1.5em}
 kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
 .toggle{display:flex;gap:8px;align-items:center;font-size:.88rem;margin-top:8px}
 </style></head><body><div class="wrap">
@@ -213,6 +237,8 @@ kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-b
   <h3>Settings</h3>
   <label class="sl"><span class="top">Number of people <b id="v_n"></b></span><input id="n" type="range" min="5" max="50" step="1" value="20"></label>
   <label class="sl"><span class="top">Chance they say yes <b id="v_p"></b></span><input id="p" type="range" min="0.1" max="0.9" step="0.05" value="0.9"><small><span>rarely</span><span>very often</span></small></label>
+  <div class="capbox"><span>Find your max:</span><button class="btn sm" id="quizBtn">📝 Rizz quiz</button><button class="btn sm" id="scanBtn">📸 Selfie scanner</button></div>
+  <div class="hint" id="capnote"></div>
   <label class="toggle"><input type="checkbox" id="showhint"> Show me the optimal strategy while I play</label>
   <div class="hint" id="shint" style="margin-top:8px"></div>
  </div>
@@ -244,6 +270,8 @@ kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-b
 </div>
 </section>
 </div>
+
+<dialog id="dlg" aria-label="Find your max"><button class="x" id="dlgX" aria-label="Close">✕</button><div id="dlgBody"></div></dialog>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -399,9 +427,44 @@ function drawS(){const c=$('cv2');if(!c.clientWidth)return;const[x,w,h]=fit(c);c
 ['n','p'].forEach(id=>$(id).addEventListener('input',readS));
 $('cv2').closest('details').addEventListener('toggle',drawS);
 
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.type!='range')return;
+addEventListener('keydown',e=>{if($('dlg').open||e.target.tagName=='INPUT'&&e.target.type!='range')return;
  if(tab=='sim'&&e.code=='Space'){e.preventDefault();run?$('ask').click():$('go').click()}
  if(tab=='sec'&&S&&!S.over){if(e.key=='a'||e.key=='A')$('acc').click();if(e.key=='p'||e.key=='P')$('rej').click()}});
+/* ---------- PANEL 2: find your max (quiz + joke scanner) ---------- */
+const dlg=$('dlg'),body=$('dlgBody');let scanTok=0,picUrl=null;
+const QZ=[
+ ['She texts "haha". You reply…',[['"haha"',1],['A meme that fits perfectly',2],['A 4-minute voice note at 2am',0],['Something funny, plus a question back',3]]],
+ ['Your go-to first date idea',[['"wanna hang?"',0],['Coffee',1],['A walk somewhere with a view',2],['Something built around a thing she mentioned once',3]]],
+ ['How fast do you text back?',[['Instantly. Every time.',1],['Within the hour, like a normal person',3],['Next day',1],['Whenever I remember',0]]],
+ ['You get the aux. You play…',[['One artist, on repeat',1],['A playlist made for tonight',2],['"You pick, I want to hear your taste"',3],['A podcast about crypto',0]]],
+ ['Gym attendance?',[['What gym',0],['Starting Monday. For real this time.',1],['Three times a week',3],['Twice a day, and I will tell you about it',1]]]];
+const TIERS=[[5,'Rizz-free zone','Room to grow. The Sobolev penalty is hitting hard.'],[9,'Mid, but trying','Solid fundamentals. Add one good date idea.'],[13,'Certified charmer','Your effort is right at the interior optimum.'],[99,'Unspoken rizz','Principal eigenvalue: off the charts.']];
+const SCANMSG=['Detecting face…','Measuring smile curvature (Riemannian)…','Computing principal rizz λ₁…','Estimating left-on-read risk…','Consulting the Rizz operator…'];
+const SCANRES=[['Main character energy','The scanner is mostly vibes. These vibes are good.'],['Golden retriever aura','Approachable, friendly, probably gives great hugs.'],['Mysterious quiet type','High variance, high reward.'],['Certified rizzler','The algorithm blushed.']];
+const round5=v=>Math.round(v*20)/20;
+function showDlg(html){scanTok++;body.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function result(c,title,sub,src,img=''){showDlg(`<div class="res">${img}<div class="prog">Your max chance of a yes</div><div class="num">${c.toFixed(2)}</div><b>${title}</b><p class="hint">${sub}</p><button class="btn pri" id="use">Use ${c.toFixed(2)} as my max</button></div>`);
+ $('use').onclick=()=>{applyCap(c,src);dlg.close()}}
+function quiz(i=0,sc=0){
+ if(i==QZ.length){const t=TIERS.find(t=>sc<t[0]);return result(round5(0.3+0.6*sc/15),t[1],`You scored ${sc}/15. ${t[2]}`,'rizz quiz')}
+ const[q,opts]=QZ[i];
+ showDlg(`<div class="prog">Rizz quiz · question ${i+1} of ${QZ.length}<i><b style="width:${i/QZ.length*100}%"></b></i></div><h4 class="qh">${q}</h4><div class="opts">${opts.map(([t,v])=>`<button class="opt" data-v="${v}">${t}</button>`).join('')}</div>`);
+ body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>quiz(i+1,sc+ +b.dataset.v))}
+function scanner(){
+ showDlg(`<h4 class="qh">📸 Selfie scanner</h4><p class="hint">Just for laughs. It doesn't actually read your face, and your photo never leaves your device.</p><label class="btn pri" style="display:inline-block">Take or choose a selfie<input type="file" accept="image/*" capture="user" id="pic" hidden></label>`);
+ $('pic').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  if(picUrl)URL.revokeObjectURL(picUrl);picUrl=URL.createObjectURL(f);
+  showDlg(`<h4 class="qh">Scanning…</h4><div class="scan"><img src="${picUrl}" alt="Your selfie"><span class="box"></span><i></i></div><div class="smsg" id="smsg2">${SCANMSG[0]}</div>`);const tok=scanTok;
+  // shortcut: the "score" is a hash of the file bytes, so the same photo always gets the same joke result
+  const b=new Uint8Array(await f.arrayBuffer());let h=7;for(let i=0;i<b.length;i+=97)h=(h*31+b[i])>>>0;
+  let k=0;const tick=setInterval(()=>{if(tok!=scanTok)return clearInterval(tick);if(++k<SCANMSG.length)$('smsg2').textContent=SCANMSG[k];else{clearInterval(tick);
+   const[t,sub]=SCANRES[h%SCANRES.length];result(round5(0.45+(h>>3)%10*0.05),t,sub+' (Reminder: this number is made up.)','selfie scanner (for laughs)',`<img src="${picUrl}" alt="">`)}},700)}}
+function applyCap(c,src){const p=$('p');p.max=c;p.value=c;$('capnote').innerHTML=`Max set to <b>${c.toFixed(2)}</b> by the ${src}. <a href="#" id="capReset">Reset to 0.90</a>`;readS()}
+$('capnote').onclick=e=>{if(e.target.id!='capReset')return;e.preventDefault();const p=$('p');p.max=0.9;p.value=0.9;$('capnote').innerHTML='';readS()};
+$('quizBtn').onclick=()=>quiz();$('scanBtn').onclick=scanner;
+$('dlgX').onclick=()=>dlg.close();dlg.addEventListener('close',()=>scanTok++);
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+
 function resize(){draw();drawS()}addEventListener('resize',resize);
 readP();readS();
 </script></body></html>
