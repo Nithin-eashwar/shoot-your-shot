@@ -118,6 +118,7 @@ dialog::backdrop{background:#000a}
 .scan{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1;background:var(--soft);margin:12px 0}
 .scan img{width:100%;height:100%;object-fit:cover;display:block}
 .scan i{position:absolute;left:0;right:0;top:0;height:3px;background:var(--ac);box-shadow:0 0 14px 3px var(--ac);animation:sweep 1.1s ease-in-out infinite alternate}
+.scan video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
 .scan .box{position:absolute;inset:22% 24%;border:2px dashed #fffb;border-radius:40%}
 @keyframes sweep{to{top:calc(100% - 3px)}}
 @media(prefers-reduced-motion:reduce){.scan i{animation:none;top:50%}.btn.pulse{animation:none}}
@@ -450,19 +451,31 @@ function quiz(i=0,sc=0){
  const[q,opts]=QZ[i];
  showDlg(`<div class="prog">Rizz quiz · question ${i+1} of ${QZ.length}<i><b style="width:${i/QZ.length*100}%"></b></i></div><h4 class="qh">${q}</h4><div class="opts">${opts.map(([t,v])=>`<button class="opt" data-v="${v}">${t}</button>`).join('')}</div>`);
  body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>quiz(i+1,sc+ +b.dataset.v))}
+let stream=null;const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null};
 function scanner(){
- showDlg(`<h4 class="qh">📸 Selfie scanner</h4><p class="hint">Just for laughs. It doesn't actually read your face, and your photo never leaves your device.</p><label class="btn pri" style="display:inline-block">Take or choose a selfie<input type="file" accept="image/*" capture="user" id="pic" hidden></label>`);
- $('pic').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ showDlg(`<h4 class="qh">📸 Selfie scanner</h4><p class="hint">Just for laughs. It doesn't actually read your face, and your photo never leaves your device.</p><div class="row"><button class="btn pri" id="camBtn">📷 Use my camera</button><label class="btn">🖼️ Choose a photo<input type="file" accept="image/*" id="pic" hidden></label></div><p class="hint" id="camErr" style="margin-top:10px"></p>`);
+ $('pic').onchange=e=>{const f=e.target.files[0];if(f)runScan(f)};
+ $('camBtn').onclick=async()=>{
+  if(!navigator.mediaDevices?.getUserMedia){$('camErr').textContent="This browser can't open the camera here. Choose a photo instead.";return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false})}
+  catch(err){$('camErr').textContent=err.name=='NotAllowedError'?"Camera access was blocked. Allow it from the camera icon in your browser's address bar, or choose a photo instead.":"Couldn't find a camera. Choose a photo instead.";return}
+  if(!dlg.open)return stopCam();
+  showDlg(`<h4 class="qh">Strike a pose</h4><div class="scan"><video id="vid" autoplay playsinline muted></video><span class="box"></span></div><button class="btn pri" id="snap" style="width:100%">📸 Snap &amp; scan</button>`);
+  const v=$('vid');v.srcObject=stream;
+  $('snap').onclick=()=>{if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+   const x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(v,0,0);// mirrored, to match the preview
+   stopCam();c.toBlob(b=>runScan(b),'image/jpeg',0.9)}}}
+async function runScan(f){
   if(picUrl)URL.revokeObjectURL(picUrl);picUrl=URL.createObjectURL(f);
   showDlg(`<h4 class="qh">Scanning…</h4><div class="scan"><img src="${picUrl}" alt="Your selfie"><span class="box"></span><i></i></div><div class="smsg" id="smsg2">${SCANMSG[0]}</div>`);const tok=scanTok;
   // shortcut: the "score" is a hash of the file bytes, so the same photo always gets the same joke result
   const b=new Uint8Array(await f.arrayBuffer());let h=7;for(let i=0;i<b.length;i+=97)h=(h*31+b[i])>>>0;
   let k=0;const tick=setInterval(()=>{if(tok!=scanTok)return clearInterval(tick);if(++k<SCANMSG.length)$('smsg2').textContent=SCANMSG[k];else{clearInterval(tick);
-   const[t,sub]=SCANRES[h%SCANRES.length];result(round5(0.45+(h>>3)%10*0.05),t,sub+' (Reminder: this number is made up.)','selfie scanner (for laughs)',`<img src="${picUrl}" alt="">`)}},700)}}
+   const[t,sub]=SCANRES[h%SCANRES.length];result(round5(0.45+(h>>3)%10*0.05),t,sub+' (Reminder: this number is made up.)','selfie scanner (for laughs)',`<img src="${picUrl}" alt="">`)}},700)}
 function applyCap(c,src){const p=$('p');p.max=c;p.value=c;$('capnote').innerHTML=`Max set to <b>${c.toFixed(2)}</b> by the ${src}. <a href="#" id="capReset">Reset to 0.90</a>`;readS()}
 $('capnote').onclick=e=>{if(e.target.id!='capReset')return;e.preventDefault();const p=$('p');p.max=0.9;p.value=0.9;$('capnote').innerHTML='';readS()};
 $('quizBtn').onclick=()=>quiz();$('scanBtn').onclick=scanner;
-$('dlgX').onclick=()=>dlg.close();dlg.addEventListener('close',()=>scanTok++);
+$('dlgX').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{scanTok++;stopCam()});
 dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 
 function resize(){draw();drawS()}addEventListener('resize',resize);
