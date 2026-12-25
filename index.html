@@ -1,10 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shoot Your Shot</title>
+<script>{let t;try{t=localStorage.theme}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}</script>
 <meta name="claude:search" content="Two playful math games about dating. In the first you watch a simulated crush's interest rise and fall on a live chart and pick the moment to ask her out, compared with the optimal-stopping answer. In the second you meet candidates one by one and try to pick the best, the classic secretary problem and its 37% rule. Pink and white cards with sliders and charts.">
 
 <style>
-:root{--bg:#fbf6f3;--card:#fff;--ink:#231a26;--mute:#766a7a;--line:#eadfe0;--ac:#e0457b;--ac2:#fde3ec;--ok:#16936a;--ok2:#dcf5ea;--bad:#d2423a;--gold:#f4b400;--r:14px}
+:root{color-scheme:light;--bg:#fbf6f3;--card:#fff;--ink:#231a26;--mute:#766a7a;--line:#eadfe0;--ac:#e0457b;--ac2:#fde3ec;--ok:#16936a;--ok2:#dcf5ea;--bad:#d2423a;--gold:#f4b400;--grid:#efe6e8;--soft:#f1ecee;--hov:#d8c4c9;--r:14px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17121a;--card:#221b26;--ink:#f3ecf4;--mute:#a899ab;--line:#3a2f3e;--ac:#ff5c93;--ac2:#3a1d2a;--ok:#3ccf98;--ok2:#163a2c;--bad:#ff6b61;--grid:#2e2532;--soft:#2d2531;--hov:#4a3d50}
+header{position:relative}
+.mode{position:absolute;top:0;right:0;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1.2rem;cursor:pointer}
+.mode:hover{border-color:var(--ac)}.mode:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
@@ -14,7 +19,7 @@ header .tag{font-size:1.25rem;font-weight:600;color:var(--ink);margin:.15em 0 .2
 header p{margin:.3em 0 0;color:var(--mute);max-width:720px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
 .tab{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
-.tab:hover{border-color:#d8c4c9}
+.tab:hover{border-color:var(--hov)}
 .tab b{display:block;font-size:1.05rem}
 .tab small{color:var(--mute)}
 .tab.on{border-color:var(--ac);box-shadow:0 4px 18px #e0457b22}
@@ -67,7 +72,7 @@ summary{cursor:pointer;color:var(--mute)}
 .stat{background:var(--bg);border-radius:10px;padding:8px 12px}
 .stat small{display:block;color:var(--mute);font-size:.74rem}
 .stat b{font-size:1.25rem;font-variant-numeric:tabular-nums}
-canvas{width:100%;display:block;border-radius:10px;background:#fff}
+canvas{width:100%;display:block;border-radius:10px;background:var(--card)}
 .live{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin:12px 0}
 .meter{height:14px;background:var(--bg);border-radius:99px;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--ac);transition:width .1s}
@@ -85,19 +90,20 @@ table{border-collapse:collapse;font-size:.88rem;margin-top:8px;width:100%}td,th{
 .now .rk{font-size:1.5rem;font-weight:700}
 .badge{display:inline-block;background:var(--gold);color:#000;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:6px}
 .cands{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
-.c{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);font-size:11px;display:grid;place-items:center;background:#fff;font-variant-numeric:tabular-nums}
-.c.seen{background:#f1ecee;color:var(--mute)}
+.c{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);font-size:11px;display:grid;place-items:center;background:var(--card);font-variant-numeric:tabular-nums}
+.c.seen{background:var(--soft);color:var(--mute)}
 .c.scout{background-image:repeating-linear-gradient(45deg,transparent 0 4px,#e0457b14 4px 8px)}
 .c.cur{outline:3px solid var(--ac);outline-offset:1px}
 .c.best{background:var(--gold);color:#000;font-weight:700}
 .c.pick{background:var(--ac);color:#fff;font-weight:700}
 .c.no{text-decoration:line-through;opacity:.5}
 .advice{font-size:.88rem;padding:8px 12px;border-radius:10px;background:var(--bg);margin-top:10px}
-kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
 .toggle{display:flex;gap:8px;align-items:center;font-size:.88rem;margin-top:8px}
 </style></head><body><div class="wrap">
 
 <header>
+<button class="mode" id="mode" aria-label="Switch between light and dark mode"></button>
 <h1>Shoot Your <span>Shot</span></h1>
 <p class="tag">Dating advice, backed by actual theorems.</p>
 <p>Two hands-on games based on the paper <i>"On the Existence and Uniqueness of Romantic Equilibria: A Measure-Theoretic and Stochastic-Control Approach to Partner Acquisition"</i>. In each one you play against the strategy the math says is optimal.</p>
@@ -206,7 +212,7 @@ kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-b
  <div class="card">
   <h3>Settings</h3>
   <label class="sl"><span class="top">Number of people <b id="v_n"></b></span><input id="n" type="range" min="5" max="50" step="1" value="20"></label>
-  <label class="sl"><span class="top">Chance they say yes <b id="v_p"></b></span><input id="p" type="range" min="0.1" max="1" step="0.05" value="1"><small><span>rarely</span><span>always</span></small></label>
+  <label class="sl"><span class="top">Chance they say yes <b id="v_p"></b></span><input id="p" type="range" min="0.1" max="0.9" step="0.05" value="0.9"><small><span>rarely</span><span>very often</span></small></label>
   <label class="toggle"><input type="checkbox" id="showhint"> Show me the optimal strategy while I play</label>
   <div class="hint" id="shint" style="margin-top:8px"></div>
  </div>
@@ -241,7 +247,11 @@ kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-b
 
 <script>
 const $=id=>document.getElementById(id);
-const C={ink:'#231a26',mute:'#766a7a',ac:'#e0457b',ok:'#16936a',bad:'#d2423a',grid:'#efe6e8'};
+const root=document.documentElement,css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+let C;const theme=()=>{C=Object.fromEntries(['ink','mute','ac','ok','bad','grid'].map(k=>[k,css('--'+k)]));$('mode').textContent=root.dataset.theme=='dark'?'☀️':'🌙'};theme();
+const setTheme=t=>{root.dataset.theme=t;theme();resize();live()};
+$('mode').onclick=()=>{const t=root.dataset.theme=='dark'?'light':'dark';try{localStorage.theme=t}catch(e){}setTheme(t)};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{let t;try{t=localStorage.theme}catch(_){}if(!t)setTheme(e.matches?'dark':'light')});
 let tab='sim';
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
@@ -317,7 +327,7 @@ $('mc').onclick=()=>{ // compare i* rule vs fixed thresholds by Monte Carlo, dis
 function draw(){
  const c=$('cv');if(!c.clientWidth)return;const[x,w,h]=fit(c);
  const ymin=-2.5,ymax=3,L0=40,X=t=>L0+(t/T)*(w-L0-10),Y=v=>h-24-(v-ymin)/(ymax-ymin)*(h-34);
- if(isFinite(istar)){x.fillStyle='#16936a14';x.fillRect(L0,Y(ymax),w-L0-10,Y(istar)-Y(ymax))}
+ if(isFinite(istar)){x.fillStyle=C.ok+'1f';x.fillRect(L0,Y(ymax),w-L0-10,Y(istar)-Y(ymax))}
  x.font='11px system-ui,sans-serif';x.strokeStyle=C.grid;x.fillStyle=C.mute;
  for(let v=-2;v<=3;v++){x.beginPath();x.moveTo(L0,Y(v));x.lineTo(w-10,Y(v));x.stroke();x.fillText(v,L0-18,Y(v)+4)}
  for(let d=0;d<T;d+=w<500?20:10)x.fillText(d,X(d)-4,h-8);x.fillText('days →',w-48,h-8);
@@ -382,10 +392,9 @@ function drawS(){const c=$('cv2');if(!c.clientWidth)return;const[x,w,h]=fit(c);c
  const X=f=>45+f*(w-60),Y=v=>h-28-v/0.5*(h-40);x.font='11px system-ui,sans-serif';x.fillStyle=C.mute;x.strokeStyle=C.grid;
  for(let v=0;v<=0.5;v+=0.1){x.beginPath();x.moveTo(45,Y(v));x.lineTo(w-10,Y(v));x.stroke();x.fillText(pct(v),8,Y(v)+4)}
  x.textAlign='right';x.fillText(w<500?'people passed on first →':'how many people you pass on before you start looking →',w-10,h-8);x.textAlign='start';
- if(p>=0.999){x.strokeStyle=C.mute;x.setLineDash([4,3]);x.beginPath();for(let f=0.005;f<=1;f+=0.005){const v=-f*Math.log(f);f<0.01?x.moveTo(X(f),Y(v)):x.lineTo(X(f),Y(v))}x.stroke();x.setLineDash([]);x.fillText('theory: −x ln x',X(0.6),Y(0.3))}
  x.fillStyle=C.ink;curve.forEach((v,c)=>{x.beginPath();x.arc(X(c/n),Y(v),3,0,7);x.fill()});
  const f=cutoffFrac(p);x.strokeStyle=C.ac;x.lineWidth=2;x.beginPath();x.moveTo(X(f),Y(0));x.lineTo(X(f),Y(0.5));x.stroke();x.lineWidth=1;x.fillStyle=C.ac;
- x.fillText(p>=0.999?'best cutoff: 1/e ≈ 37%':`best cutoff ≈ ${pct(f)}`,X(f)+5,Y(0.47));
+ x.fillText(`best cutoff ≈ ${pct(f)}`,X(f)+5,Y(0.47));
  $('s2').textContent=`Each dot is the success rate over 3,000 simulated lineups for one cutoff. With the best cutoff you end up with the best person ${pct(optRate)} of the time, which is hard to beat by playing.`}
 ['n','p'].forEach(id=>$(id).addEventListener('input',readS));
 $('cv2').closest('details').addEventListener('toggle',drawS);
