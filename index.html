@@ -21,7 +21,24 @@ header p{margin:.3em 0 0;color:var(--mute);max-width:720px}
 .tab:focus-visible,.btn:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .panel{display:none}.panel.on{display:block}
 .layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
-@media(max-width:820px){.layout{grid-template-columns:1fr}.tabs{grid-template-columns:1fr}}
+@media(max-width:820px){
+ /* phone order: intro card, then the game itself, then the settings */
+ .layout{display:flex;flex-direction:column;gap:14px}
+ aside{display:contents}.layout>aside>.card{margin:0}
+ .goal{order:1}main{order:2;width:100%}aside .card:not(.goal){order:3}
+}
+@media(max-width:600px){
+ .wrap{padding:18px 12px 40px}
+ header h1{font-size:1.7rem}header .tag{font-size:1.05rem}header p{font-size:.88rem}
+ .tabs{gap:8px;margin:16px 0}.tab{padding:10px 12px}.tab b{font-size:.92rem}.tab small{display:none}
+ .card{padding:14px}
+ .stats{gap:6px}.stat{padding:6px 8px}.stat small{font-size:.68rem;line-height:1.25}.stat b{font-size:1.05rem}
+ .live{grid-template-columns:auto auto;justify-content:space-between;gap:8px}.live>div{grid-column:1/-1;grid-row:2}
+ .row .btn.big{flex:1 1 40%;font-size:1rem;padding:12px 10px}
+ .row .btn:not(.big){flex:1 1 100%}
+ .now{gap:12px}.face{width:60px;height:60px;font-size:1.8rem;border-radius:14px}.now .rk{font-size:1.15rem}
+ .c{width:26px;height:26px}
+}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
 .card+.card{margin-top:14px}
 h3{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
@@ -303,7 +320,7 @@ function draw(){
  if(isFinite(istar)){x.fillStyle='#16936a14';x.fillRect(L0,Y(ymax),w-L0-10,Y(istar)-Y(ymax))}
  x.font='11px system-ui,sans-serif';x.strokeStyle=C.grid;x.fillStyle=C.mute;
  for(let v=-2;v<=3;v++){x.beginPath();x.moveTo(L0,Y(v));x.lineTo(w-10,Y(v));x.stroke();x.fillText(v,L0-18,Y(v)+4)}
- for(let d=0;d<=T;d+=10)x.fillText(d,X(d)-4,h-8);x.fillText('days →',w-48,h-8);
+ for(let d=0;d<T;d+=w<500?20:10)x.fillText(d,X(d)-4,h-8);x.fillText('days →',w-48,h-8);
  x.save();x.translate(11,Y(0.25));x.rotate(-Math.PI/2);x.fillText('her interest',-30,0);x.restore();
  if(isFinite(istar)){x.strokeStyle=C.ok;x.lineWidth=2;x.setLineDash([7,5]);x.beginPath();x.moveTo(L0,Y(istar));x.lineTo(w-10,Y(istar));x.stroke();x.setLineDash([]);x.lineWidth=1;
   x.fillStyle=C.ok;x.font='600 12px system-ui,sans-serif';x.fillText('ASK ZONE ↑  (i*)',w-120,Y(istar)-6)}
@@ -364,7 +381,7 @@ function simulate(){const n=+$('n').value,p=+$('p').value,TR=3000;curve=new Arra
 function drawS(){const c=$('cv2');if(!c.clientWidth)return;const[x,w,h]=fit(c);const n=curve.length,p=+$('p').value;
  const X=f=>45+f*(w-60),Y=v=>h-28-v/0.5*(h-40);x.font='11px system-ui,sans-serif';x.fillStyle=C.mute;x.strokeStyle=C.grid;
  for(let v=0;v<=0.5;v+=0.1){x.beginPath();x.moveTo(45,Y(v));x.lineTo(w-10,Y(v));x.stroke();x.fillText(pct(v),8,Y(v)+4)}
- x.fillText('how many people you pass on before you start looking →',w-310,h-8);
+ x.textAlign='right';x.fillText(w<500?'people passed on first →':'how many people you pass on before you start looking →',w-10,h-8);x.textAlign='start';
  if(p>=0.999){x.strokeStyle=C.mute;x.setLineDash([4,3]);x.beginPath();for(let f=0.005;f<=1;f+=0.005){const v=-f*Math.log(f);f<0.01?x.moveTo(X(f),Y(v)):x.lineTo(X(f),Y(v))}x.stroke();x.setLineDash([]);x.fillText('theory: −x ln x',X(0.6),Y(0.3))}
  x.fillStyle=C.ink;curve.forEach((v,c)=>{x.beginPath();x.arc(X(c/n),Y(v),3,0,7);x.fill()});
  const f=cutoffFrac(p);x.strokeStyle=C.ac;x.lineWidth=2;x.beginPath();x.moveTo(X(f),Y(0));x.lineTo(X(f),Y(0.5));x.stroke();x.lineWidth=1;x.fillStyle=C.ac;
