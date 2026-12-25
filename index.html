@@ -471,7 +471,7 @@ async function runScan(f){
   // shortcut: the "score" is a hash of the file bytes, so the same photo always gets the same joke result
   const b=new Uint8Array(await f.arrayBuffer());let h=7;for(let i=0;i<b.length;i+=97)h=(h*31+b[i])>>>0;
   let k=0;const tick=setInterval(()=>{if(tok!=scanTok)return clearInterval(tick);if(++k<SCANMSG.length)$('smsg2').textContent=SCANMSG[k];else{clearInterval(tick);
-   const[t,sub]=SCANRES[h%SCANRES.length];result(round5(0.45+(h>>3)%10*0.05),t,sub+' (Reminder: this number is made up.)','selfie scanner (for laughs)',`<img src="${picUrl}" alt="">`)}},700)}
+   const[t,sub]=SCANRES[h%SCANRES.length];result(round5(0.45+(h>>>3)%10*0.05),t,sub+' (Reminder: this number is made up.)','selfie scanner (for laughs)',`<img src="${picUrl}" alt="">`)}},700)}
 function applyCap(c,src){const p=$('p');p.max=c;p.value=c;$('capnote').innerHTML=`Max set to <b>${c.toFixed(2)}</b> by the ${src}. <a href="#" id="capReset">Reset to 0.90</a>`;readS()}
 $('capnote').onclick=e=>{if(e.target.id!='capReset')return;e.preventDefault();const p=$('p');p.max=0.9;p.value=0.9;$('capnote').innerHTML='';readS()};
 $('quizBtn').onclick=()=>quiz();$('scanBtn').onclick=scanner;
